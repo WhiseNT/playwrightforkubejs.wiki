@@ -18,6 +18,22 @@
 8. 保留失败和取消语义，不得捕获异常后输出 PASS。不要跳过 validator/负例测试。
 9. 写完执行对应 Python/JUnit/JS 语法检查；涉及世界时运行 opt-in 真实客户端 E2E。
 10. 报告明确分开“实现了什么”“在哪些版本/模式验证”“尚未测试的边界”。
+11. 若没有 Gradle 开发环境但有已配置的 NTLauncher 实例，可将 [NTLauncher CLI](https://ntlaunch.cn/docs) 用作可选的外部启动器；先核对实例 `install_state`、Java、账号、模组和脚本是否就绪。
+12. 不要将 CLI 启动成功当作测试通过。必须从 KubeJS/客户端日志或测试结构化结果中确认断言完成，并检查 CLI 退出码与错误输出；`launch` 前台模式会一直等待到游戏退出。
+
+## 非开发环境启动工作流（可选）
+
+NTLauncher CLI 可帮助 Agent 在没有 Gradle 调试环境时启动一个**已经配置完成**的 Windows Minecraft 实例。它不构建本项目、不安装 Forge/KubeJS/本模组、不复制脚本，也不提供本模组的游戏内自动化 API；这些能力仍来自预先安装在目标实例里的 Playwright For KubeJS。
+
+推荐步骤：
+
+1. 用 `ntlauncher-cli.exe list-instances --json` 列出实例，选定 ID 并确认 `install_state` 为 `Installed`。
+2. 确认实例的 Java、账号、Minecraft/Forge/KubeJS 依赖、本模组和客户端脚本均已设置。
+3. 按 [NTLauncher CLI 文档](https://ntlaunch.cn/docs) 启动实例；`launch --instance-id <ID> --json` 是前台阻塞命令，游戏退出后才返回。需要后台运行时使用独立 CLI 进程，再用 `status`/`stop` 管理。
+4. 在游戏日志或明确的测试结果文件中确认脚本运行、断言通过和错误状态。CLI 的成功响应只证明其启动流程完成，不证明客户端用例通过。
+5. 为启动和测试设置有界超时，失败时保存 CLI 错误输出及相关 Minecraft/KubeJS 日志；不要无条件终止玩家已有实例。
+
+该方法是已有实例的可选启动通道，不等价于仓库的 Gradle 隔离 E2E 测试，也不能据此声称非 Windows 环境已验证。
 
 ## 可复制给 AI 的任务模板
 

@@ -9,6 +9,7 @@
 | 你想做什么 | 先读 |
 | --- | --- |
 | 安装 mod 并运行第一个测试 | [安装与兼容版本](Installation.md) → [新手实操教程](https://github.com/WhiseNT/playwrightforkubejs/blob/main/docs/tutorial/Getting-Started.md) |
+| 没有 Gradle 环境，由 Agent 启动已有 Minecraft 实例 | [NTLauncher CLI 可选工作流](E2E-Testing.md#非gradle环境使用ntlauncher-cli启动已有实例可选) |
 | 五分钟理解任务链 | [快速开始](Quick-Start.md) |
 | 找 GUI 按钮、文本框、控件 | [GUI 与 Locator](GUI-and-Locators.md) |
 | 读背包、箱子、工作台容器槽位 | [背包与容器](Inventory-and-Containers.md) |

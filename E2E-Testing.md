@@ -42,6 +42,23 @@ python examples/run_client_e2e.py `
 
 `--online` 允许 Gradle 下载缺失依赖。单次配置可以提供 `--run-id`, `--language en_us|zh_cn` 和 `--gui-scale 1..4`。E2E 每次都要求新目录，不覆盖已有 run ID；suite 的基础 run-id 最长 22 个字符。
 
+## 非 Gradle 环境：使用 NTLauncher CLI 启动已有实例（可选）
+
+当 Agent 所在环境没有 Gradle 开发/调试环境，但已有配置完成的 NTLauncher Minecraft 实例时，可使用 [NTLauncher CLI](https://ntlaunch.cn/) 启动该实例。NTLauncher CLI 负责启动与进程管理；本模组仅在 Minecraft 客户端加载后提供游戏内自动化 API。此路径不构建模组、不安装 Forge/KubeJS/依赖、不复制测试脚本，也不会自动判定模组测试通过。
+
+前置条件：NTLauncher CLI 当前提供 Windows 可执行文件；目标实例已安装完成（`install_state == "Installed"`），配置了可用 Java 和账号，并已安装兼容的 Forge、KubeJS 依赖、本模组 JAR 及 `kubejs/client_scripts/` 测试脚本。
+
+基本命令：
+
+```powershell
+$instances = & .\ntlauncher-cli.exe list-instances --json | ConvertFrom-Json
+$instances.instances | Select-Object id, name, game_version, install_state
+& .\ntlauncher-cli.exe launch --instance-id <ID> --json
+if ($LASTEXITCODE -ne 0) { throw "NTLauncher/Minecraft 启动流程失败" }
+```
+
+`launch` 在前台阻塞，直到 Minecraft 退出；因此 Agent 若要和运行中的客户端交互，需按 [CLI 官方文档](https://ntlaunch.cn/docs) 使用独立进程启动，并按需调用 `status`/`stop`。为每个 CLI 进程设置合理超时，启动失败时检查 CLI stderr 中的错误与最近 Minecraft 日志。CLI 返回成功只表示启动流程完成（通常在游戏退出后），不是 Playwright 测试 PASS；测试结论必须检查 `logs/kubejs/client.log`、Minecraft 日志或脚本产生的明确结构化结果。该方式用于已有实例的可选启动，不替代上面的隔离 Gradle E2E runner。
+
 ## 报告在哪里
 
 每次运行保存在 `run/e2e/<run-id>/`，证据在 `test-results/`：
