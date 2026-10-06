@@ -52,8 +52,12 @@ python examples/run_client_e2e.py `
 
 ```powershell
 $instances = & .\ntlauncher-cli.exe list-instances --json | ConvertFrom-Json
-$instances.instances | Select-Object id, name, game_version, install_state
-& .\ntlauncher-cli.exe launch --instance-id <ID> --json
+$instanceId = 1 # 替换为 list-instances 输出中的目标实例 ID
+$instance = $instances.instances | Where-Object { $_.id -eq $instanceId } | Select-Object -First 1
+if (-not $instance -or $instance.install_state -ne "Installed") {
+  throw "目标实例不存在或尚未安装完成"
+}
+& .\ntlauncher-cli.exe launch --instance-id $instanceId --json
 if ($LASTEXITCODE -ne 0) { throw "NTLauncher/Minecraft 启动流程失败" }
 ```
 
