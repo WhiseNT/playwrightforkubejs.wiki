@@ -10,4 +10,4 @@
 - [真实客户端 E2E](E2E-Testing.md)
 - [AI 编码指南](AI-Coding-Guide.md)
 - [故障排查](Troubleshooting.md)
-- [新手实操教程](https://github.com/WhiseNT/playwrightforkubejs/blob/main/docs/tutorial/Getting-Started.md)
+- [新手实操教程](https://github.com/WhiseNT/playwrightforkubejs/blob/mc-1.21.1/docs/tutorial/Getting-Started.md)
